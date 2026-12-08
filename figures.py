@@ -8,7 +8,11 @@ ink='#152F48';grey='#425C70';blue='#006E79';red='#B34323';grid='#D7E2E5'
 d=pd.read_csv(P/'contrast13.csv') if (P/'contrast13.csv').exists() else None
 r=pd.read_csv(P/'Figure2_56.csv')
 labs=list(r.setting.unique())
-if d is not None:assert labs==[x.replace('United States','USA').replace('Europe','SHARE') for x in d.label]
+if d is not None:
+ d['label']=d.label.replace({'United States':'USA','Europe':'SHARE'})
+ if not d.label.is_unique or set(d.label)!=set(labs):
+  raise ValueError('Figure 1 requires one row per setting in Figure 2')
+ d=d.set_index('label').loc[labs].reset_index()
 def txt(x,y,s,size=7.5,c=ink,b=False,h='left'):
  f.text(x,y,s,fontsize=size,color=c,weight='bold' if b else 'normal',va='center',ha=h)
 def line(x,X,y,Y,c=grid,lw=.5,z=-1):
@@ -57,10 +61,10 @@ for n in ([1,2] if d is not None else [2]):
  for ext in ['png','svg','pdf']:f.savefig(P/f'Figure{n}.{ext}',dpi=600)
  plt.close(f)
 if not (P/'retention.csv').exists():raise SystemExit(0)
-g=pd.read_csv(P/'retention.csv').iloc[[2,0,1,3,4,5,6,7]]
+g=pd.read_csv(P/'retention.csv').set_index('study',verify_integrity=True).loc[['HRS','KHP','SHARE','CNperson','CNhh','MX2012','MX2015','MX2018']].reset_index()
 f=plt.figure(figsize=(7.1,4.6))
 txt(.012,.969,'Who stays on the outreach list after the model is refitted?',10,ink,True)
-txt(.012,.925,'In all eight comparisons, retention fell more among older adults with no prior payments.',7.7,grey)
+txt(.012,.925,'In all eight comparisons, mean retention fell more among older adults with no prior payments.',7.7,grey)
 line(.01,.99,.902,.902,ink,1)
 txt(.012,.87,'Setting',7.7,ink,True)
 for i,s in enumerate(labs):
