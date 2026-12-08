@@ -185,3 +185,15 @@ from multiprocessing import get_context
 B=int(os.getenv("B",0))
 with get_context("fork").Pool(int(os.getenv("WORKERS",2))) as pool:
  np.save("SHARE_coverage.npy",pool.map(run,[(i,j) for i in range(5 if study=="SHARE" else 1) for j in range(B+1)]))
+
+# Table S25. Keep the five imputation-specific denominators separate.
+counts = []
+for i, (_, _, frame) in enumerate(data):
+    paired = D[i][2]
+    case = frame.access.eq(True)
+    counts.append(pd.DataFrame(dict(country=frame.country, eligible=1,
+        known=frame.access.notna(), both=paired, events=case,
+        paired_cases=case & paired)).groupby("country").sum())
+country_summary = pd.concat(counts).groupby(level=0).mean()
+country_summary["both_pct"] = 100 * country_summary.both / country_summary.eligible
+country_summary.to_csv("share_countries.csv")
