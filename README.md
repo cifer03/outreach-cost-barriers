@@ -26,8 +26,14 @@ Smoke uses the original sample plus two resamples for pipeline testing. Do not u
 ## Scope and additional local inputs
 The full command covers the paired refit pipeline. It does not regenerate every supplementary analysis. Run figures.py separately for graphics after preparing the necessary private inputs. Figure 2 is generated from the extended target-switch estimates. Figures 1 and 3 are skipped when the additional inputs below are absent.
 
-- Figure 1 requires contrast13.csv with label, high, access, estimate, lower and upper. Use percentage points and the original simultaneous intervals. Input order is South Korea, Europe, China individual, China household, United States and the three Mexican periods. See figures.py for label checks.
-- Figure 3 uses retention.csv with zero3, zero4, positive3 and positive4 expressed as percentages in the order KHP, SHARE, HRS, CNperson, CNhh and the three Mexican periods. stability.py constructs it from private 20% capacity summaries source34.csv and source36.csv. The former requires study, rule, across, overlap, stable and gain19–gain21. The latter requires study, part, rule, group, flag, draw, shared, original and n. The 100 list-stability refits are separate from the case-coverage refits.
+- Figure 1 requires contrast13.csv with label, high, access, estimate, lower and upper. Use percentage points and the original simultaneous intervals. Rows are matched by label. Europe and United States are accepted aliases for SHARE and USA. See figures.py for label checks.
+- Figure 3 uses retention.csv with study, zero3, zero4, positive3 and positive4 expressed as percentages. Study keys are KHP, SHARE, HRS, CNperson, CNhh, MX2012, MX2015 and MX2018. stability.py constructs it from private 20% capacity summaries source34.csv and source36.csv. The former requires study, rule, across, overlap, stable and gain19–gain21. The latter requires study, part, rule, group, flag, draw, shared, original and n. The 100 list-stability refits are separate from the case-coverage refits.
 - eligibility.py checks the 36 adjusted tests in S22 given private MX_allocation.csv and MX_tests.csv. It does not generate the 3000 original household replicates.
 
 The full command requires all five authorised datasets. Run individual study scripts with the environment variable B set to the desired draw count for a single study. Do not redistribute restricted survey materials.
+
+## Reproducing the revised analysis
+
+KHP.py assigns linked families to folds before removing baseline observations with missing functional status or self-rated health. It filters the corresponding family indices at the same time. This preserves fold assignments and allows eligible observations from other years to contribute. Regenerate all Korean outputs after updating the code. Do not mix earlier summaries for Figures 1 and 3 with the revised sample.
+
+The full run also writes components.csv (pointwise intervals for the two gains at 20% capacity, Table S24) and share_countries.csv (country codes and means across the five imputations, Table S25). The latter is also generated in smoke mode. The paired refit pipeline rebuilds lists. Table S23 uses fixed lists and weights and is outside this pipeline. The synthetic demonstration requires no survey data.
