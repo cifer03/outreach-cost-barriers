@@ -80,7 +80,11 @@ for label,i,a in data:
  kr='-' not in label
  if kr:g=ids[start:start+len(a)];start+=len(a)
  else:g=pd.factorize(a.hh)[0]
- y=a.y.values;f=a.func.astype(float).fillna(0).values;s=a.srh.ge(4).values.astype(float)
+ keep=a.func.notna() & a.srh.notna()
+ if (~keep).any():
+  print('Missing raw fields',K[int(label)].loc[a.index[~keep],['HS_EQ3','HS_SRH']].isna().sum().to_dict(),flush=True)
+ a=a.loc[keep].copy();g=g[keep.values];data[int(label)-2020]=(label,i,a)
+ y=a.y.values;f=a.func.astype(float).values;s=a.srh.ge(4).values.astype(float)
  X=np.column_stack([np.ones(len(a)),y,f,s,np.log1p(a.oop/y),a.oop.eq(0)])
  R=np.column_stack([np.ones(len(a)),(a.age-73)/10,f,s,a.hospital.fillna(False).astype(float),np.log(y/np.median(y)),X[:,4:]])
  sets.append((X,R,a.obs.to_numpy(float),a.access.eq(True).to_numpy(float),a.wt.gt(0).values,g,a.country.values,a.proxy.values))
