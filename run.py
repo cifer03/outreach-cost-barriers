@@ -38,6 +38,11 @@ def verify():
     print('Output checks passed')
 
 
+def by_study(name):
+    run(name, draws=STUDIES[name])
+    run('supplement', name)
+
+
 def main(mode):
     if mode == 'demo':
         return run('demo')
@@ -49,14 +54,17 @@ def main(mode):
         raise SystemExit('Expected demo, smoke, full or verify')
     if mode == 'smoke' and any(Path.cwd().glob('*_coverage.*')):
         raise SystemExit('Use a fresh private directory for smoke tests')
-    for key, draws in STUDIES.items():
-        run(key, draws=draws if mode == 'full' else 2)
+    if mode == 'full':
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=int(os.getenv('STUDY_JOBS','1'))) as executor:
+            list(executor.map(by_study, ('MX','SHARE','HRS','KHP','CNperson','CNhh')))
+    else:
+        for key in STUDIES:
+            run(key, draws=2)
     run('assemble')
     if mode == 'full':
         run('intervals')
         run('switch')
-        for key in STUDIES:
-            run('supplement', key)
         run('supplement', 'combine')
         run('figures')
         verify()

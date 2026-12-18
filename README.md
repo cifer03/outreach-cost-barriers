@@ -23,9 +23,9 @@ Apply independently to each survey custodian. Store authorised inputs and all ou
 
 Smoke uses the original sample plus two resamples for pipeline testing. Do not use smoke output for inference. Full uses 2000 draws in HRS and KHP, 400 per CHARLS analysis, 200 per SHARE imputation and 1000 in MHAS. Model-based comparisons use the same draw for both rules. assemble.py writes draws.csv and paired/ with aggregate coverage by imputation, draw, rule S3–S6, capacity and outcome. intervals.py constructs the paired refit intervals for Table 4 and S20–S21. switch.py computes target-switch contrasts including Figure 2 and S19. The paired sensitivity intervals for S21 differ from the original Table 3 analysis.
 
-## Full-run outputs and checks
+## Core outputs and checks (legacy numbering)
 
-Use separate private directories for smoke and full runs. The full command runs supplement.py after the paired analyses and generates all three main figures in PNG, PDF and SVG. No hand-prepared figure inputs are needed. Each supplementary stage rebuilds the original sample in a temporary directory. Allow space for RAND extraction and use a filesystem supporting symbolic links.
+Use separate private directories for smoke and full runs. The full command runs supplement.py after the paired analyses and generates the three legacy figures in PNG, PDF and SVG. No hand-prepared figure inputs are needed. Each supplementary stage rebuilds the original sample in a temporary directory. Allow space for RAND extraction and use a filesystem supporting symbolic links.
 
 - Table 3 and Figure 1 use contrast13.csv. Standard errors use the first 1000 HRS and 400 KHP refits, 400 per CHARLS sample and 200 per SHARE imputation with Rubin pooling. MHAS uses 1000 family-level exponential multipliers with scores and allocations held fixed. The eight intervals use Bonferroni adjustment and the p values use Holm adjustment.
 - Figure 2 and Table S19 use the paired comparisons in switches.csv. Table 4 and Tables S20–S21 use intervals.csv.
@@ -37,8 +37,47 @@ Run python /absolute/path/to/run.py verify to repeat output checks without refit
 
 ## Limits
 
-The full command does not regenerate every secondary analysis or supplementary figure. In particular, eligibility.py checks the 36 adjusted tests in S22 given private MX_allocation.csv and MX_tests.csv. It does not generate the 3000 original household replicates. Do not redistribute restricted survey materials.
+The core command covers the paired analysis and legacy figures. Use the additional steps below for the revised analyses. This repository does not typeset the manuscript, redraw the new composite panels or implement every historical sensitivity table. Do not redistribute restricted survey materials.
 
 ## Reproducing the revised analysis
 
 KHP.py assigns linked families to folds before removing baseline observations with missing functional status or self-rated health. It filters the corresponding family indices at the same time. This preserves fold assignments and allows eligible observations from other years to contribute. Regenerate all Korean outputs after updating the code. Do not mix earlier summaries for Figures 1 and 3 with the revised sample.
+
+## Extended replication on Linux
+
+Use one new private directory containing only licensed inputs, outside the repository. For the fourth eligibility window also place the 2024 MHAS core (sect_a_c_d_e_pc_f_h_i_2024.dta) and sect_d_imputed_2024.dta in raw73/. Use the original case and names for the other releases. Do not reuse cached arrays, generated scripts or pickle files from other runs. Work on a filesystem supporting symbolic links. A pre-extracted review/randhrs1992_2022v2.dta must be identical to the archive member.
+
+Run these commands from that directory, setting CODE to the absolute path of the repository. Use bash with the same virtual environment throughout.
+
+    set -eu
+    CODE=/absolute/path/to/repository
+    export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 WORKERS=2
+    export STUDY_JOBS=1 REFIT_JOBS=3
+    python "$CODE/run.py" full
+    python "$CODE/prepare_outreach.py" CNhh CNperson MX HRS KHP SHARE
+    python "$CODE/joint.py"
+    python "$CODE/near_capacity.py"
+    python "$CODE/mx_flow.py"
+    for study in SHARE MX KHP HRS CNhh CNperson; do python "$CODE/list_retention.py" "$study"; done
+    python "$CODE/function_refits.py"
+    python "$CODE/function_summary.py"
+    python "$CODE/thresholds.py"
+    python "$CODE/thresholds.py" combine
+    python "$CODE/mx_eligibility.py"
+    python "$CODE/eligibility.py"
+    python "$CODE/reproduce_S28_S29.py"
+    python "$CODE/age_mx.py" fit
+    python "$CODE/age_mx.py" combine
+    bash B/run.sh CNhh CNperson HRS KHP SHARE
+    python "$CODE/HRS_yield_refit.py"
+    python "$CODE/run.py" verify
+    python "$CODE/verify_extended.py"
+
+STUDY_JOBS controls concurrent studies. Set it to 2 if memory permits. Run the blocks once. The Linux MHAS adapter reads the freshly generated MX_B1000.cmd Python section and runs all draws locally. Do not execute a downloaded launcher. The original Windows launchers are optional.
+
+- KHP fixed-list intervals in S23 use seeds 1 through 2000, one per linked-family resample, to match the revised audit. Other fixed-list comparisons retain the continuous stream seeded with 8051.
+- thresholds.csv gives 10%, 25% and poverty-line contrasts with unadjusted p values. Fixed poverty lines are not re-estimated inside each draw.
+- MX_tests.csv and MX_allocation.csv cover S22 with 3000 draws per window. age_sex.csv and higher_need.csv cover S28 and S29. retention.csv is reserved for the full population.
+- counts.csv, results.csv, equity.csv, func/coverage.csv and func/contrasts.csv support the four revised main figures and the subgroup and joint-ranking tables. Functional refits use 1000 draws per study analysis or 500 per SHARE imputation.
+- All generated files stay private. Verification checks internal identities and draw counts. It cannot certify that the authorised input release is correct.
+- flow_*.csv and list_*.csv give follow-up counts and all-participant retention for supplementary figures S2 and S3. Capacities in list files use percentage units. The 2021–24 MHAS window has no paired high-spending endpoint.

@@ -22,7 +22,7 @@ def load_inputs(key):
     os.environ['B'] = '0'
     os.environ['WORKERS'] = '1'
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:
-        for src in [*ROOT.glob('*.zip'), ROOT/'raw73']:
+        for src in [*ROOT.glob('*.zip'), ROOT/'raw73', ROOT/'review']:
             if src.exists():
                 (Path(folder)/src.name).symlink_to(src.resolve())
         try:
@@ -62,12 +62,15 @@ def contributions(diff,y,w,wb,groups):
                       (w*y*diff,w*y,wb*y*diff,wb*y)]).T for j,h in groups]
 
 
-def fixed_boot(parts, linked_size=None):
+def fixed_boot(parts, linked_size=None, *, per_draw=False):
     rng = np.random.default_rng(8051)
     ans = []
     def multiplicity(n):
         return np.bincount(rng.integers(n,size=n),minlength=n) if b else np.ones(n)
     for b in range(2001):
+        # KHP v4 uses one seed per linked-family draw. MHAS retains its continuous stream.
+        if per_draw:
+            rng = np.random.default_rng(b)
         common = multiplicity(linked_size) if linked_size else None
         values = []
         for groups in parts:
@@ -147,7 +150,7 @@ def panel(key,m):
                     parts.append(contributions(pred[1]-pred[0],y,w,wb,clusters))
         for i,draws in lists.items():
             ret.append(stability(draws[0],np.array(draws[1:]),m.D[i][0][:,5]==1))
-    a = fixed_boot(parts,m.N if korean else None)
+    a = fixed_boot(parts,m.N if korean else None,per_draw=korean)
     if korean:
         a = a.mean(1,keepdims=True)
     return a,np.mean(ret,axis=0)
@@ -269,3 +272,4 @@ if __name__ == '__main__':
         combine()
     else:
         generate(sys.argv[1])
+

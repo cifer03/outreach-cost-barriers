@@ -21,7 +21,7 @@ Path('B/README.md').write_text(r"""# Exploratory analyses at 20% capacity
 Replication package. No participant-level records. No manuscript results are replaced. The received data licences govern subsequent use. Keep local caches private.
 
 ## Running from a clean, private working directory on Linux
-Use Python 3.12, packages in B/requirements.txt, and the authorised inputs below. Run bash B/run.sh from the parent directory. Use only your own freshly generated pickle caches. Clean up *.tmp (contain participant-level arrays) and RAND extracts in review/ after verifying results. Do not share these. Each cohort can be run separately with bash B/run.sh HRS, etc. The original source modules are used through prep.py and analyse.py or stable.py, not as stand-alone scripts. A standalone source module does not implement the additional Korean complete-case filter. Code in this package assumes Linux fork.
+Use Python 3.12, packages in B/requirements.txt, and the authorised inputs below. Run bash B/run.sh from the parent directory. Use only your own freshly generated pickle caches. Clean up *.tmp (contain participant-level arrays) and RAND extracts in review/ after verifying results. Do not share these. Each cohort can be run separately with bash B/run.sh HRS, etc. The original source modules are used through prep.py and analyse.py or stable.py, not as stand-alone scripts. KHP.py assigns the family folds before applying the complete-predictor restriction. Code in this package assumes Linux fork.
 
 - HRS: randhrs1992_2022v2_STATA.zip, h18sta.zip and h20sta.zip.
 - KHP: KHP+2020_sas.zip through KHP+2024_sas.zip. Exclude the baseline record without valid function or health before constructing family folds. Expect 5241, 5041 and 5021 validation records.
@@ -37,7 +37,7 @@ age_sex.csv: high and bar are percentage-point changes after including spending 
 ## List stability
 As for S18, keep the candidate pool, original income ranks and number of places fixed within each allocation group. Refit the original S3 and S4 using 200 cluster draws (200 in Mexico). Do not use the age–sex models for this distinct question. Allocate across all eligible people, then examine subgroups. Higher need is a proxy defined at baseline by functional limitation OR fair/poor self-rated health (the two least favourable response categories). These variables already enter S3 and S4, so results are descriptive and dependent on the original comparisons. No causal interpretation or test of discrimination is warranted.
 
-retention.csv: zero = all with zero prior payments, zh and ph = higher-need proxy with zero and positive prior payments. n = eligible records, b3 and b4 = original allocated places. Suffixes 3 and 4 give mean retention percentages under S3 and S4. Each retention is the sum of the smaller original and refitted fractional allocations for each candidate divided by the original subgroup places. Average over draws and then intervals (KHP) or imputations (SHARE). KHP counts are interval means, not unique persons. diff = (zh4 − zh3) − (ph4 − ph3), in percentage points. negative_draws reports direction in the indicated number of refits, not a p value. For SHARE this is a diagnostic based on averages across imputations by draw index. *_Fixed.csv is used for retention only. Ignore the eight placeholder columns a–h in those files. zl denotes zero payments without either need marker. Do not estimate retention with no original places.
+higher_need.csv: zero = all with zero prior payments, zh and ph = higher-need proxy with zero and positive prior payments. n = eligible records, b3 and b4 = original allocated places. Suffixes 3 and 4 give mean retention percentages under S3 and S4. Each retention is the sum of the smaller original and refitted fractional allocations for each candidate divided by the original subgroup places. Average over draws and then intervals (KHP) or imputations (SHARE). KHP counts are interval means, not unique persons. diff = (zh4 − zh3) − (ph4 − ph3), in percentage points. negative_draws reports direction in the indicated number of refits, not a p value. For SHARE this is a diagnostic based on averages across imputations by draw index. *_Fixed.csv is used for retention only. Ignore the eight placeholder columns a–h in those files. zl denotes zero payments without either need marker. Do not estimate retention with no original places.
 median_diff, p25_diff and p75_diff describe the empirical distribution across refits and are not confidence limits.
 """, encoding='utf8', newline='\n')
 
@@ -55,7 +55,6 @@ Path('B/prep.py').write_text(r"""import sys,pickle
 from pathlib import Path
 key=sys.argv[1]
 s=(Path(__file__).parent/(key+'.py')).read_text().split('def fit(')[0].replace("a['hh age func","a.assign(female=(a.SEX if kr else a.gender).eq(2))['female hh age func")
-if key=="KHP":s=s.replace("a=d.loc[d.cost.eq(False)].copy()","a=d.loc[d.cost.eq(False) & d.function.notna() & d.HS_SRH.between(1,5)].copy()")
 exec(s)
 key=sys.argv[1]
 aux=[]
@@ -242,7 +241,7 @@ if Path(mx).exists():
   for (g,l),t0 in v.groupby(['group','rule']):
    t0=t0.set_index('draw');y[g+'n']=t0.n;y[g+'b'+str(l)]=t0.original;y[g+'r'+str(l)]=t0.shared
   report('MX'+str(yr),x,y.reset_index().rename(columns={'draw':'seed'}))
-for name,rows in [('age_sex',models),('retention',lists)]:
+for name,rows in [('age_sex',models),('higher_need',lists)]:
  d=pd.DataFrame(rows);d.to_csv(name+'.csv',index=False)
  print(d[[c for c in d if c not in ['high0_lo','high0_hi','high1_lo','high1_hi','bar0_lo','bar0_hi','gap0_lo','gap0_hi','phn','phb3','phb4','zeron']]].round(2).to_string(index=False))
 """, encoding='utf8', newline='\n')
@@ -735,4 +734,3 @@ with zipfile.ZipFile('MX_B1000.tmp','w',8) as z:
 Path('MX_B1000.tmp').replace('MX_B1000.zip')
 print('Done. Return MX_B1000.zip only.')
 """, encoding='utf8', newline='\r\n')
-
