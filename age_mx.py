@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 # Use the original analysis definitions with all seeds in one pass.
 s=Path('MX_B1000.cmd').read_text().split('#PYTHON_START#')[-1]
+s=s.replace("R=Path.cwd()", "R=Path('raw73')")
 s=s.replace('  if j<100:continue','').replace('  if 0<b<=200:continue','')
 s=s[:s.index("with zipfile.ZipFile('MX_B_results.zip')")] + s[s.index('out=stability(waves,200)'):]
 s=s[:s.index('frames=[]')] + """

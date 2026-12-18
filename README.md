@@ -37,13 +37,32 @@ Run python /absolute/path/to/run.py verify to repeat output checks without refit
 
 ## Limits
 
-The core command covers the paired analysis and legacy figures. Use the additional steps below for the revised analyses. This repository does not typeset the manuscript, redraw the new composite panels or implement every historical sensitivity table. Do not redistribute restricted survey materials.
+The core command covers the paired analysis and legacy figures. Use the additional steps below for the revised analyses. This repository does not typeset the manuscript, redraw the new composite panels or reconstruct questionnaire wording from raw data. Do not redistribute restricted survey materials.
 
 ## Reproducing the revised analysis
 
 KHP.py assigns linked families to folds before removing baseline observations with missing functional status or self-rated health. It filters the corresponding family indices at the same time. This preserves fold assignments and allows eligible observations from other years to contribute. Regenerate all Korean outputs after updating the code. Do not mix earlier summaries for Figures 1 and 3 with the revised sample.
 
-## Extended replication on Linux
+## Full replication for the revised manuscript
+
+Use a new private directory with the licensed archives above and the additional 2024 MHAS core and imputed D files specified below. The MHAS files must be in raw73/. Python 3.12 and the pinned packages are required. Use Linux x86-64 with AVX2 and a filesystem supporting symbolic links. Run from the private directory, using the absolute path to the repository.
+
+    python /absolute/path/to/repository/replicate.py
+
+The runner checks the RAND extract byte for byte and calls the core and extended analyses, historical sensitivity modules, integrity checks and summary exporter. It runs several independent studies concurrently. Logs in logs/ and all intermediate files must stay on the authorised machine. Use a fresh directory for a second run. The compact checks in verify_supplement.py compare independently calculated quantities. They do not read a submitted manuscript.
+
+### Additional analyses and numbering
+
+- S3 uses us_line.py and kr_line.py. In the original US implementation, families absent from the analysis cohort received numbers after sorting reference respondents by income net of payments. An unstable quicksort can assign different numbers to ties on AVX-512. us_line.py selects the historical AVX2 path before importing NumPy, then checks a SHA-256 digest of the integer mapping. A mismatch stops execution. This setting is local to the US poverty-line script. Do not bypass the check or change the substantive income definition.
+- S4 uses joint40.py and pool40.py. S5 uses scales.py. charls_source.py and eu_source.py supply historical model definitions to these analyses.
+- S6–S9, S12 and S26–S27 use diagnostics.py, mx23.py and observation_refits.py. SHARE eligibility starts before applying spending completeness restrictions. KHP retains the original family folds. The first KHP interval trains the model. Three subsequent intervals contribute to the reported validation effects.
+- S10 and S11 use audit24.py and denom25.py. S13 describes questionnaire variables and routing. It has no fitted estimates. S14 and S15 use mx30.py and mx32.py. These files preserve the joint household multiplier sequence and distinguish changes to ranking and evaluation.
+- S16 and S18 use detail.py with 100 refits per analysis or imputation. It also generates the flow and retention files. S17 uses near_capacity.py. The reference column in S20 uses legacy_intervals.py with the first 400 US and Korean draws, paired SHARE and Chinese draws, and 1000 conditional MHAS multipliers. The paired-refit column uses intervals.py.
+- S19 and S21–S25 are covered by the core and eligibility scripts. S28–S43 use age/sex, functional and joint-ranking extensions described below. The 2021–24 MHAS window contributes no paired spending outcome.
+- summaries/ contains selected aggregate files to aid inspection. For unknown outcomes, other1 refers to other individual records in Korea, health module records in SHARE, living nonrespondents in China and the USA, and proxy interviews in MHAS. other2 is used for SHARE cover-only records and Chinese unknown vital status. residual is the remainder. SHARE counts are averaged across imputations and Korean validation counts are summed across follow-up periods.
+- Legacy figure numbering below applies to run.py full only. Composite figure layouts and article text are outside the computational pipeline. The scripts produce the underlying statistics.
+
+## Selected extended modules for manual use on Linux
 
 Use one new private directory containing only licensed inputs, outside the repository. For the fourth eligibility window also place the 2024 MHAS core (sect_a_c_d_e_pc_f_h_i_2024.dta) and sect_d_imputed_2024.dta in raw73/. Use the original case and names for the other releases. Do not reuse cached arrays, generated scripts or pickle files from other runs. Work on a filesystem supporting symbolic links. A pre-extracted review/randhrs1992_2022v2.dta must be identical to the archive member.
 
