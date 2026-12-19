@@ -49,19 +49,23 @@ Run python /absolute/path/to/run.py verify to repeat output checks without refit
 
 ## Limits
 
-The core command covers the paired analysis and legacy figures. Use the additional steps below for the revised analyses. This repository does not typeset the manuscript, redraw the new composite panels or reconstruct questionnaire wording from raw data. Do not redistribute restricted survey materials.
+The core command covers the paired analysis and legacy figures. Use the additional steps below for the revised analyses. This repository does not typeset the manuscript, redraw every composite panel or reconstruct questionnaire wording from raw data. Do not redistribute restricted survey materials.
 
 ## Reproducing the revised analysis
 
 KHP.py assigns linked families to folds before removing baseline observations with missing functional status or self-rated health. It filters the corresponding family indices at the same time. This preserves fold assignments and allows eligible observations from other years to contribute. Regenerate all Korean outputs after updating the code. Do not mix earlier figure inputs with the revised sample.
 
-## Full replication for the revised manuscript
+## Run the revised analysis pipeline
 
 Use a new private directory with the licensed archives above and the additional 2024 MHAS core and imputed D files specified below. The MHAS files must be in raw73/. Python 3.12 and the pinned packages are required. Use Linux x86-64 with AVX2 and a filesystem supporting symbolic links. Run from the private directory, using the absolute path to the repository.
 
     python /absolute/path/to/repository/replicate.py
 
 The runner checks the RAND extract byte for byte and calls the core and extended analyses, historical sensitivity modules, integrity checks and summary exporter. It runs several independent studies concurrently. Logs in logs/ and all intermediate files must stay on the authorised machine. Use a fresh directory for a second run. The compact checks in verify_supplement.py compare independently calculated quantities. They do not read a submitted manuscript.
+
+The pipeline now runs Section H automatically after preparing all six study inputs. It produces the final 2000-refit estimates in out/fixed.csv, paired inference in out/inference.csv and publication plots for Figs. 2, 4, S6 and S7. The earlier higher_need.csv is a historical check only. Preserve the [12 private CSV inputs](section_h/README.md) together to repeat the Section H summary without loading individual records.
+
+This command covers the analyses distributed in this repository. Separate historical checks described in the appendix, including later US and SHARE waves, calibration and missed-case diagnostics in sections B–D, are outside this command. Figures 1 and 3 and the full set of supplementary layouts are not typeset by this pipeline.
 
 ### Additional analyses and numbering
 
@@ -101,6 +105,8 @@ Run these commands from that directory, setting CODE to the absolute path of the
     python "$CODE/age_mx.py" combine
     bash B/run.sh CNhh CNperson HRS KHP SHARE
     python "$CODE/HRS_yield_refit.py"
+    bash "$CODE/section_h/run.sh" prepared
+    python "$CODE/section_h/figure2.py"
     python "$CODE/run.py" verify
     python "$CODE/verify_extended.py"
 

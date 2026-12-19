@@ -53,3 +53,17 @@ if not lists[['S3','S4']].apply(lambda x:x.between(0,100)).all().all():
 print('Flow and list checks passed')
 near = table('near_capacity',24)
 close(near[near.capacity==20].set_index('setting').gain.loc[core.label],core.access)
+
+# The early 200-draw analysis above does not replace final Section H.
+final=table('out/fixed',8)
+close(final.n,2000)
+section_h=table('out/inference',68)
+close(section_h.loc[section_h.family==12,'valid'],np.full(12,2000))
+if section_h.holm68.isna().any() or section_h.holm12.notna().sum()!=12:
+    raise ValueError('Missing adjusted tests')
+from pathlib import Path
+for stem in ('Fig2','art/Fig4','art/FigS6','art/FigS7'):
+    for ext in ('png','pdf','svg'):
+        if not Path(f'{stem}.{ext}').stat().st_size:
+            raise ValueError('Empty figure: '+stem)
+print('Final Section H and figure checks passed')

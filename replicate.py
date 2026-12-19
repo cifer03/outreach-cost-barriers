@@ -6,6 +6,8 @@ code=Path(__file__).resolve().parent
 studies=['SHARE','MX','HRS','KHP','CNperson','CNhh']
 def task(name,*args,workers=2):
     cmd=['bash','B/run.sh',*args] if name=='B' else [sys.executable,str((Path.cwd() if name=='B/report' else code)/(name+'.py')),*args]
+    if name=='section_h':
+        cmd=['bash',str(code/'section_h'/'run.sh'),'prepared']
     label='_'.join([name,*args]).replace('/','_')
     print('Starting',label,flush=True)
     env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1',WORKERS=str(workers),REFIT_JOBS='3',STUDY_JOBS='2')
@@ -41,6 +43,7 @@ def main():
         other=pool.submit(sequence,[('us_line',),('HRS_yield_refit',),('audit24',),('denom25',),('scales','CN'),('scales','SHARE')])
         mx=pool.submit(sequence,[(x,) for x in ['mx_eligibility','eligibility','mx_flow','mx23','mx30','mx32']])
         prep.result()
+        final_h=pool.submit(task,'section_h')
         groups=pool.submit(sequence,[('joint',),('near_capacity',),('function_refits',),('function_summary',)])
         threshold=pool.submit(task,'thresholds')
         checks=[pool.submit(task,t,k) for k in studies for t in ('detail','diagnostics')]
@@ -53,7 +56,8 @@ def main():
         task('age_mx','combine')
         task('B/report')
         task('observation_refits')
-        for f in [lines,other,mx,groups,*checks]:f.result()
+        for f in [lines,other,mx,groups,final_h,*checks]:f.result()
+    task('section_h/figure2')
     task('run','verify')
     task('verify_extended')
     task('verify_supplement')

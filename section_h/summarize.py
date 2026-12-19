@@ -49,15 +49,6 @@ for col in ['bottom20','past_high','past_zero']:
 v.to_csv('out/reclass.csv');print(v.round(2))
 print(s20.xs('BH50',level=1).round(2).to_string())
 print(q.iloc[:2,12:].round(2).T)
-from scenarios import M
-z=[]
-for l in L:
- for h in M[l]:
-  x=np.load('new'+h+'.npz');w=x['w'];b=x['b']>0;y=x['y']>0
-  high=x['p'][4]>(.1 if l.startswith('Mexico') else np.log1p(.1))
-  for code,m in [('barrier',y),('high',b),('barrier_only',y&~b),('high_only',b&~y),('both',b&y)]:
-   if w[m].sum():z.append([l,h,code,(m&(w>0)).sum(),100*np.average(high[m],weights=w[m]),100*np.average(x['p'][4,m]==0,weights=w[m])])
-z=pd.DataFrame(z,columns=['sample','part','outcome','records','prior_high','prior_zero'])
-z.to_csv('out/history_parts.csv',index=False)
+z=pd.read_csv('out/history_parts.csv',float_precision='round_trip')
 z.groupby(['sample','outcome']).mean(numeric_only=True).to_csv('out/history.csv')
 print(z.groupby(['sample','outcome']).prior_high.mean().unstack().round(1))
