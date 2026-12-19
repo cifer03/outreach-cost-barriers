@@ -1,6 +1,10 @@
 # Fixed-capacity outreach for older adults
 Code-only research companion for five longitudinal cohorts. This repository contains no survey files, participant records, fitted models, actual result tables, bootstrap draws or study figures. The example is generated in memory and illustrates model ranking and fractional allocation. Its numbers are fictional and cannot be used as study estimates.
 
+## Current analysis
+
+See [Section H](section_h/README.md) for the 2000-refit update to S29, Tables S38–S46, Fig. 4 and Figs. S6–S7. The original scripts remain available for the earlier analyses. In the current manuscript, Figure 1 describes the design and outcome overlap, Figure 2 shows coverage gains and Figure 3 presents the functional comparisons.
+
 ## Quick start
 Use Python 3.12 on Linux with the fork start method. Install the requirements in a virtual environment.
 
@@ -21,13 +25,13 @@ Apply independently to each survey custodian. Store authorised inputs and all ou
     python /absolute/path/to/run.py smoke
     python /absolute/path/to/run.py full
 
-Smoke uses the original sample plus two resamples for pipeline testing. Do not use smoke output for inference. Full uses 2000 draws in HRS and KHP, 400 per CHARLS analysis, 200 per SHARE imputation and 1000 in MHAS. Model-based comparisons use the same draw for both rules. assemble.py writes draws.csv and paired/ with aggregate coverage by imputation, draw, rule S3–S6, capacity and outcome. intervals.py constructs the paired refit intervals for Table 4 and S20–S21. switch.py computes target-switch contrasts including Figure 2 and S19. The paired sensitivity intervals for S21 differ from the original Table 3 analysis.
+Smoke uses the original sample plus two resamples for pipeline testing. Do not use smoke output for inference. Full uses 2000 draws in HRS and KHP, 400 per CHARLS analysis, 200 per SHARE imputation and 1000 in MHAS. Model-based comparisons use the same draw for both rules. assemble.py writes draws.csv and paired/ with aggregate coverage by imputation, draw, rule S3–S6, capacity and outcome. intervals.py constructs the paired refit intervals for Table 4 and S20–S21. switch.py computes target-switch contrasts including supplementary Figure S4 and S19. The paired sensitivity intervals for S21 differ from the original Table 3 analysis.
 
 ## Core outputs and checks (legacy numbering)
 
 Use separate private directories for smoke and full runs. The full command runs supplement.py after the paired analyses and generates the three legacy figures in PNG, PDF and SVG. No hand-prepared figure inputs are needed. Each supplementary stage rebuilds the original sample in a temporary directory. Allow space for RAND extraction and use a filesystem supporting symbolic links.
 
-- Table 3 and Figure 1 use contrast13.csv. Standard errors use the first 1000 HRS and 400 KHP refits, 400 per CHARLS sample and 200 per SHARE imputation with Rubin pooling. MHAS uses 1000 family-level exponential multipliers with scores and allocations held fixed. The eight intervals use Bonferroni adjustment and the p values use Holm adjustment.
+- Table 3 and current Figure 2 use contrast13.csv. Standard errors use the first 1000 HRS and 400 KHP refits, 400 per CHARLS sample and 200 per SHARE imputation with Rubin pooling. MHAS uses 1000 family-level exponential multipliers with scores and allocations held fixed. The eight intervals use Bonferroni adjustment and the p values use Holm adjustment.
 - Figure 2 and Table S19 use the paired comparisons in switches.csv. Table 4 and Tables S20–S21 use intervals.csv.
 - Figure 3 uses retention.csv. For each model, 100 refits score the original eligible population. Retention is measured separately by prior payment status at 20% capacity. The legacy stability.py helper is optional and requires source34.csv and source36.csv.
 - Table S23 contrasts in fixed_lists.csv use 2000 cluster draws with lists and observation weights held fixed. The two columns refer to paired outcomes and all known barrier outcomes. These draws do not include model-fitting uncertainty.
@@ -58,7 +62,7 @@ The runner checks the RAND extract byte for byte and calls the core and extended
 - S6–S9, S12 and S26–S27 use diagnostics.py, mx23.py and observation_refits.py. SHARE eligibility starts before applying spending completeness restrictions. KHP retains the original family folds. The first KHP interval trains the model. Three subsequent intervals contribute to the reported validation effects.
 - S10 and S11 use audit24.py and denom25.py. S13 describes questionnaire variables and routing. It has no fitted estimates. S14 and S15 use mx30.py and mx32.py. These files preserve the joint household multiplier sequence and distinguish changes to ranking and evaluation.
 - S16 and S18 use detail.py with 100 refits per analysis or imputation. It also generates the flow and retention files. S17 uses near_capacity.py. The reference column in S20 uses legacy_intervals.py with the first 400 US and Korean draws, paired SHARE and Chinese draws, and 1000 conditional MHAS multipliers. The paired-refit column uses intervals.py.
-- S19 and S21–S25 are covered by the core and eligibility scripts. S28–S43 use age/sex, functional and joint-ranking extensions described below. The 2021–24 MHAS window contributes no paired spending outcome.
+- S19 and S21–S25 are covered by the core and eligibility scripts. S28–S37 use age/sex, functional and joint-ranking extensions described below. The 2021–24 MHAS window contributes no paired spending outcome.
 - summaries/ contains selected aggregate files to aid inspection. For unknown outcomes, other1 refers to other individual records in Korea, health module records in SHARE, living nonrespondents in China and the USA, and proxy interviews in MHAS. other2 is used for SHARE cover-only records and Chinese unknown vital status. residual is the remainder. SHARE counts are averaged across imputations and Korean validation counts are summed across follow-up periods.
 - Legacy figure numbering below applies to run.py full only. Composite figure layouts and article text are outside the computational pipeline. The scripts produce the underlying statistics.
 
@@ -96,7 +100,7 @@ STUDY_JOBS controls concurrent studies. Set it to 2 if memory permits. Run the b
 
 - KHP fixed-list intervals in S23 use seeds 1 through 2000, one per linked-family resample, to match the revised audit. Other fixed-list comparisons retain the continuous stream seeded with 8051.
 - thresholds.csv gives 10%, 25% and poverty-line contrasts with unadjusted p values. Fixed poverty lines are not re-estimated inside each draw.
-- MX_tests.csv and MX_allocation.csv cover S22 with 3000 draws per window. age_sex.csv and higher_need.csv cover S28 and S29. retention.csv is reserved for the full population.
+- MX_tests.csv and MX_allocation.csv cover S22 with 3000 draws per window. age_sex.csv and higher_need.csv cover S28 and the earlier 200-refit S29. retention.csv is reserved for the full population.
 - counts.csv, results.csv, equity.csv, func/coverage.csv and func/contrasts.csv support the four revised main figures and the subgroup and joint-ranking tables. Functional refits use 1000 draws per study analysis or 500 per SHARE imputation.
 - All generated files stay private. Verification checks internal identities and draw counts. It cannot certify that the authorised input release is correct.
 - flow_*.csv and list_*.csv give follow-up counts and all-participant retention for supplementary figures S2 and S3. Capacities in list files use percentage units. The 2021–24 MHAS window has no paired high-spending endpoint.
