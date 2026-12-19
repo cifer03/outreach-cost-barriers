@@ -31,9 +31,9 @@ def verify():
     c = pd.read_csv('contrast13.csv')
     np.testing.assert_allclose(c.high-c.access, c.estimate, atol=1e-8)
     np.testing.assert_allclose(c.access, pd.read_csv('fixed_lists.csv').paired_pp, atol=1e-7)
-    for i in (1, 2, 3):
+    for stem in ('Fig2_core', 'FigS2', 'FigS5'):
         for ext in ('png', 'pdf', 'svg'):
-            if not Path(f'Figure{i}.{ext}').stat().st_size:
+            if not Path(f'{stem}.{ext}').stat().st_size:
                 raise ValueError('Empty graphic')
     print('Output checks passed')
 

@@ -1,4 +1,4 @@
-"""Additional observation-model sensitivities reported under S8 and S12."""
+"""Additional observation-model sensitivities reported in Tables S13 and S17."""
 from pathlib import Path
 import numpy as np,pandas as pd
 base_dir=Path(__file__).resolve().parent

@@ -6,12 +6,13 @@ P=Path.cwd()
 plt.rcParams.update({'font.family':'DejaVu Sans','pdf.fonttype':42,'svg.fonttype':'none','axes.unicode_minus':True})
 ink='#152F48';grey='#425C70';blue='#006E79';red='#B34323';grid='#D7E2E5'
 d=pd.read_csv(P/'contrast13.csv') if (P/'contrast13.csv').exists() else None
-r=pd.read_csv(P/'Figure2_56.csv')
+source = P/'FigS2_56.csv'
+r=pd.read_csv(source if source.exists() else P/'Figure2_56.csv')
 labs=list(r.setting.unique())
 if d is not None:
  d['label']=d.label.replace({'United States':'USA','Europe':'SHARE'})
  if not d.label.is_unique or set(d.label)!=set(labs):
-  raise ValueError('Figure 1 requires one row per setting in Figure 2')
+  raise ValueError('Main Fig. 2 requires one row per setting in supplementary Fig. S2')
  d=d.set_index('label').loc[labs].reset_index()
 def txt(x,y,s,size=7.5,c=ink,b=False,h='left'):
  f.text(x,y,s,fontsize=size,color=c,weight='bold' if b else 'normal',va='center',ha=h)
@@ -22,7 +23,7 @@ def panel(x,w,limits,ticks):
  a.tick_params(length=0,labelsize=7.1,colors=grey,pad=5)
  for t in ticks:a.axvline(t,color=grey if not t else grid,lw=.8 if not t else .4,zorder=0)
  return a
-def val(v):return f'{v:+.1f}'.replace('.','·').replace('-','−')
+def val(v):return f'{v:+.1f}'.replace('-','−')
 def mark(a,x,y,m,c):a.plot(x,y,m,ms=5.2,mec='white',mew=.55,color=c,zorder=4)
 for n in ([1,2] if d is not None else [2]):
  f=plt.figure(figsize=(7.1,4.31 if n==1 else 4.63))
@@ -42,7 +43,7 @@ for n in ([1,2] if d is not None else [2]):
    a.plot([t.access,t.high],[j+.12,j-.12],color='#8099A3',lw=1.8)
    mark(a,t.high,j-.12,'o',blue);mark(a,t.access,j+.12,'D',red)
    b.errorbar(t.estimate,j,xerr=[[t.estimate-t.lower],[t.upper-t.estimate]],fmt='s',color=ink,ms=4.2,lw=1.15,capsize=2)
-   txt(.988,.823-(j+.5)*.65/8,f'{t.estimate:+.2f} ({t.lower:.2f} to {t.upper:.2f})'.replace('-','−').replace('.','·'),7,ink,j<2,'right')
+   txt(.988,.823-(j+.5)*.65/8,f'{t.estimate:+.2f} ({t.lower:.2f} to {t.upper:.2f})'.replace('-','−'),7,ink,j<2,'right')
  else:
   txt(.012,.89,'Outreach capacity',7.6,ink,True)
   for k,cap in enumerate([10,20,30]):
@@ -58,7 +59,7 @@ for n in ([1,2] if d is not None else [2]):
  txt(.012,.086,'●  High spending',7.6,blue,True);txt(.23,.086,'◆  Cost barrier',7.6,red,True)
  txt(.988,.086,'Change in coverage (percentage points)',7.5,grey,False,'right')
  txt(.012,.032,'Panel B subtracts the change for cost barriers from that for high spending. CIs are simultaneous across eight comparisons.' if n==1 else 'Positive values favour the high-spending model (S6). Negative values favour the cost-barrier model (S4). Lines show pointwise 95% CIs.',6.75,grey)
- for ext in ['png','svg','pdf']:f.savefig(P/f'Figure{n}.{ext}',dpi=600)
+ for ext in ['png','svg','pdf']:f.savefig(P/(("Fig2_core" if n==1 else "FigS2")+'.'+ext),dpi=600)
  plt.close(f)
 if not (P/'retention.csv').exists():raise SystemExit(0)
 g=pd.read_csv(P/'retention.csv').set_index('study',verify_integrity=True).loc[['HRS','KHP','SHARE','CNperson','CNhh','MX2012','MX2015','MX2018']].reset_index()
@@ -87,4 +88,4 @@ txt(.012,.084,'○  Without spending history (S3)',7.5,ink,True)
 txt(.43,.084,'◆  With spending history (S4)',7.5,'#A23755',True)
 txt(.99,.084,'Retention (%)',7.5,grey,False,'right')
 txt(.012,.03,'Mean share of original places retained across 100 cluster bootstrap refits at 20% capacity. Changes are in percentage points (S4 minus S3).',6.7,grey)
-for ext in ['png','svg','pdf']:f.savefig(P/f'Figure3.{ext}',dpi=600)
+for ext in ['png','svg','pdf']:f.savefig(P/f'FigS5.{ext}',dpi=600)

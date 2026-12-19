@@ -31,7 +31,7 @@ def main():
                 chunk=b.read(4194304)
                 if a.read(4194304)!=chunk:raise ValueError('RAND extract differs from release')
                 if not chunk:break
-    task('reproduce_S28_S29')
+    task('reproduce_S24_S36')
     with ThreadPoolExecutor(7) as pool:
         core=pool.submit(task,'run','full',workers=3)
         age=pool.submit(task,'B','SHARE','KHP','HRS','CNperson','CNhh',workers=3)

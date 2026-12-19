@@ -18,4 +18,4 @@ for label,key in zip(['USA','South Korea','SHARE','China, individual','China, ho
    for j,o in enumerate(['burden','barrier']):rows.append([label,c,o,name,point[i,j],lo[i,j],hi[i,j]])
 d=pd.DataFrame(rows,columns='setting capacity outcome contrast estimate lower upper'.split())
 d.to_csv('switches.csv',index=False)
-d[d.contrast=='extended'].rename(columns={'estimate':'change'}).to_csv('Figure2_56.csv',index=False)
+d[d.contrast=='extended'].rename(columns={'estimate':'change'}).to_csv('FigS2_56.csv',index=False)

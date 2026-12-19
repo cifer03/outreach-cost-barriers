@@ -1,0 +1,54 @@
+Type,Previous,Revised,Title
+Table,S25,S1,"SHARE participants and cost barriers by country, waves 5–6"
+Table,S26,S2,Sequential application of baseline eligibility criteria
+Table,S27,S3,Baseline characteristics of adults eligible for outreach
+Table,S1,S4,Coverage gaps under three definitions
+Table,S2,S5,Paired changes under two income thresholds
+Table,S3,S6,Re-estimating poverty lines in the USA and South Korea
+Table,S4,S7,Re-estimating poverty lines in SHARE and CHARLS
+Table,S5,S8,Sensitivity to currency conversion and reference weights
+Table,S30,S9,Joint distribution of cost barriers and spending above 10% of income
+Table,S19,S10,Switching targets with the same predictors at 20% capacity
+Table,S6,S11,Availability of follow-up outcomes
+Table,S7,S12,Baseline differences by joint outcome availability
+Table,S8,S13,Balance before and after weighting for joint outcome observation
+Table,S9,S14,Sensitivity to non-random outcome availability
+Table,S10,S15,Reconstruction of missing pension income in China
+Table,S11,S16,Household consumption as an alternative denominator in China
+Table,S12,S17,Reasons why cost-barrier status was unavailable
+Table,S13,S18,What each cost-barrier question can detect
+Table,S14,S19,Excluding next-of-kin interviews from the observation model in Mexico
+Table,S15,S20,How revised observation weights affected the Mexican coverage gap
+Table,S22,S21,Extending outreach to older adults with zero personal income in Mexico
+Table,S23,S22,Cost-barrier coverage with and without a requirement for observed spending
+Table,S24,S23,Changes in coverage after refitting the ranking models
+Table,S28,S24,Adding age and sex to the outreach models at 20% capacity
+Table,S20,S25,Paired refits for alternative ranking rules
+Table,S21,S26,Sensitivity of the main contrasts to paired refitting
+Table,S46,S27,Functional priority and the relative weight of a case
+Table,S31,S28,Cost-barrier case counts and coverage by functional status at 20% capacity
+Table,S32,S29,Differential coverage gains from replacing the spending ratio with the cost-barrier model
+Table,S33,S30,Differences in coverage gains between functional groups across outreach capacities
+Table,S34,S31,Cost-barrier model versus functional priority followed by lower income
+Table,S35,S32,Sensitivity to the ranking rule and to adding payment history
+Table,S16,S33,Reproducibility of cost-barrier outreach lists at 20% capacity
+Table,S17,S34,Barrier coverage gains near 20% capacity
+Table,S18,S35,Changes in list retention and selection by baseline subgroup
+Table,S29,S36,List retention among older adults with indicators of greater health-care need
+Table,S42,S37,Sensitivity of retention to the zero-payment coefficient
+Table,S39,S38,Reclassification under a poverty-based definition
+Table,S40,S39,Incremental coverage under two definitions of hardship
+Table,S41,S40,Which model changes the share of places for adults with no prior payments?
+Table,S38,S41,Prior high spending by subsequent outcome
+Table,S45,S42,Allocation and case coverage under separate quotas
+Table,S37,S43,Places allocated to older adults reporting zero baseline payments
+Table,S43,S44,Model-specific allocation at alternative capacities
+Table,S36,S45,Case coverage under equal weighting of the two outcome ranks
+Table,S44,S46,Splitting the quota between outcome-specific lists
+Figure,S1,S1,Change in the coverage gap when the spending definition changes
+Figure,S4,S2,Switching prediction targets with the same information
+Figure,S2,S3,Follow-up completeness in five studies
+Figure,S3,S4,Retention of original outreach places after refitting
+Figure,S5,S5,Retention of outreach places after refitting the risk models
+Figure,S6,S6,Gains from income rank and payment history at 20% capacity
+Figure,S7,S7,Equal split of places compared with equal weights on ranks

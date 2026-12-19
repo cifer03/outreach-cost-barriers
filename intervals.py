@@ -18,7 +18,7 @@ for name,g in d.groupby('setting',sort=False):
 r=pd.DataFrame(rows,columns='setting outcome estimate lower upper draws imputations valid'.split());r.to_csv(root/'intervals.csv',index=False)
 if __name__=='__main__':print(r.round(2).to_string(index=False))
 
-# Table S24: separate pointwise intervals for each gain at 20% capacity.
+# Table S23: separate pointwise intervals for each gain at 20% capacity.
 def component_intervals():
     results = []
     for key in ["HRS", "KHP", "SHARE", "CNperson", "CNhh", "2012", "2015", "2018"]:

@@ -1,4 +1,4 @@
-"""Linux entry point for MHAS S28/S29 after generating B/ and MX_B1000.cmd."""
+"""Linux entry point for MHAS Table S24 and the 200-refit precursor to Table S36 after generating B/ and MX_B1000.cmd."""
 from pathlib import Path
 import sys
 # Use the original analysis definitions with all seeds in one pass.

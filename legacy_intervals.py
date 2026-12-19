@@ -1,4 +1,4 @@
-"""Reference column for Table S20, including conditional family multipliers."""
+"""Reference column for Table S25, including conditional family multipliers."""
 import pickle
 import pandas as pd
 import numpy as np
